@@ -6,43 +6,316 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Portal Tributário - Gestão de informações empresariais">
     <title>Portal Tributário</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 0;
+            padding: 30px 15px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #00000012;
+        }
+
+        h1 {
+            color: #174a75;
+            text-align: center;
+        }
+
+        input, button {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            margin-top: 12px;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        input {
+            border: 1px solid #ccd3da;
+        }
+
+        button {
+            border: none;
+            background: #174a75;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #103653;
+        }
+
+        .secundario {
+            background: #687782;
+        }
+
+        .painel {
+            margin-top: 25px;
+            padding: 18px;
+            background: #f5f8fb;
+            border-radius: 8px;
+        }
+
+        .mensagem {
+            margin-top: 15px;
+            text-align: center;
+            color: #b3261e;
+        }
+
+        .oculto {
+            display: none;
+        }
+
+        .campo {
+            margin: 12px 0;
+            overflow-wrap: anywhere;
+        }
+    </style>
 </head>
+
 <body>
+
+<div class="container">
+
     <h1>Portal Tributário</h1>
-   
+    <p style="text-align:center">
+        Acesso à área empresarial
+    </p>
+
+    <section id="telaLogin">
+        <h3>Entrar</h3>
+
+        <form id="formLogin">
+            <input
+                type="email"
+                id="email"
+                placeholder="E-mail"
+                autocomplete="username"
+                required
+            >
+
+            <input
+                type="password"
+                id="senha"
+                placeholder="Senha"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">Acessar portal</button>
+        </form>
+
+        <p id="mensagem" class="mensagem"></p>
+    </section>
+
+    <section id="telaPortal" class="oculto">
+
+        <h3>Bem-vindo!</h3>
+
+        <div class="painel">
+            <div class="campo">
+                <strong>Usuário:</strong>
+                <span id="nomeUsuario"></span>
+            </div>
+
+            <div class="campo">
+                <strong>Empresa:</strong>
+                <span id="razaoSocial"></span>
+            </div>
+
+            <div class="campo">
+                <strong>CNPJ:</strong>
+                <span id="cnpj"></span>
+            </div>
+
+            <div class="campo">
+                <strong>Regime tributário:</strong>
+                <span id="regime"></span>
+            </div>
+        </div>
+
+        <button id="btnSair" class="secundario">
+            Sair do portal
+        </button>
+
+        <p id="mensagemPortal" class="mensagem"></p>
+    </section>
+
+</div>
+
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
-  import { 
-    getFirestore, 
-    collection, 
-    getDocs 
-  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    import { initializeApp }
+        from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
-  import {
-    getAuth
-  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+        getFirestore,
+        doc,
+        getDoc
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-  // Configuração do Firebase
-  const firebaseConfig = {
-    apiKey: "AIzaSyBmf9qNzkWX5lNHoR59roFc2mkYBENBBJI",
-    authDomain: "portal-tribut.firebaseapp.com",
-    projectId: "portal-tribut",
-    storageBucket: "portal-tribut.firebasestorage.app",
-    messagingSenderId: "243690078644",
-    appId: "1:243690078644:web:081ce1e4fd961e089272e1"
-  };
+    import {
+        getAuth,
+        signInWithEmailAndPassword,
+        onAuthStateChanged,
+        signOut
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-  // Inicializar Firebase
-  const app = initializeApp(firebaseConfig);
 
-  // Conectar ao banco de dados
-  const db = getFirestore(app);
+    // Configuração do Firebase
+    const firebaseConfig = {
+        apiKey: "AIzaSyBmf9qNzkWX5lNHoR59roFc2mkYBENBBJI",
+        authDomain: "portal-tribut.firebaseapp.com",
+        projectId: "portal-tribut",
+        storageBucket: "portal-tribut.firebasestorage.app",
+        messagingSenderId: "243690078644",
+        appId: "1:243690078644:web:081ce1e4fd961e089272e1"
+    };
 
-  // Inicializar autenticação
-  const auth = getAuth(app);
 
-  console.log("Firebase conectado com sucesso!");
+    // Inicialização
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+
+    // Elementos da página
+    const telaLogin = document.getElementById("telaLogin");
+    const telaPortal = document.getElementById("telaPortal");
+    const mensagem = document.getElementById("mensagem");
+    const mensagemPortal = document.getElementById("mensagemPortal");
+
+
+    // Login
+    document.getElementById("formLogin").addEventListener("submit", async (e) => {
+
+        e.preventDefault();
+
+        mensagem.textContent = "Verificando acesso...";
+
+        const email = document.getElementById("email").value;
+        const senha = document.getElementById("senha").value;
+
+        try {
+
+            await signInWithEmailAndPassword(auth, email, senha);
+
+            mensagem.textContent = "";
+
+        } catch (error) {
+
+            console.error(error);
+
+            mensagem.textContent = "Não foi possível entrar. Verifique e-mail e senha.";
+
+        }
+
+    });
+
+
+    // Verificar usuário autenticado
+    onAuthStateChanged(auth, async (user) => {
+
+        if (!user) {
+
+            telaLogin.classList.remove("oculto");
+            telaPortal.classList.add("oculto");
+
+            return;
+        }
+
+        try {
+
+            // Buscar cadastro do usuário
+            const usuarioRef = doc(db, "usuarios", user.uid);
+            const usuarioSnap = await getDoc(usuarioRef);
+
+            if (!usuarioSnap.exists()) {
+                throw new Error("Cadastro do usuário não encontrado.");
+            }
+
+            const usuario = usuarioSnap.data();
+
+            if (usuario.ativo !== true) {
+                throw new Error("Usuário inativo.");
+            }
+
+            // Mostrar painel
+            telaLogin.classList.add("oculto");
+            telaPortal.classList.remove("oculto");
+
+            document.getElementById("nomeUsuario").textContent =
+                usuario.nome || user.email;
+
+            if (usuario.role === "cliente") {
+
+                if (!usuario.empresa_id) {
+                    throw new Error("Usuário sem empresa vinculada.");
+                }
+
+                // Buscar empresa vinculada
+                const empresaRef = doc(db, "empresas", usuario.empresa_id);
+                const empresaSnap = await getDoc(empresaRef);
+
+                if (!empresaSnap.exists()) {
+                    throw new Error("Empresa não encontrada.");
+                }
+
+                const empresa = empresaSnap.data();
+
+                document.getElementById("razaoSocial").textContent =
+                    empresa.razao_social || "-";
+
+                document.getElementById("cnpj").textContent =
+                    empresa.cnpj || "-";
+
+                document.getElementById("regime").textContent =
+                    empresa.regime_tributario || "-";
+
+            } else if (usuario.role === "admin") {
+
+                document.getElementById("razaoSocial").textContent =
+                    "Administrador";
+
+                document.getElementById("cnpj").textContent = "-";
+
+                document.getElementById("regime").textContent =
+                    "Acesso administrativo";
+
+            } else {
+
+                throw new Error("Perfil de usuário não reconhecido.");
+
+            }
+
+        } catch (error) {
+
+            console.error(error);
+
+            mensagemPortal.textContent = error.message;
+
+        }
+
+    });
+
+
+    // Sair
+    document.getElementById("btnSair").addEventListener("click", async () => {
+
+        await signOut(auth);
+
+    });
+
 </script>
+
 </body>
 </html>
