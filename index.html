@@ -264,6 +264,8 @@
 
                 // Buscar empresa vinculada
                 const empresaRef = doc(db, "empresas", usuario.empresa_id);
+                console.log("Empresa ID:", usuario.empresa_id);
+                console.log("Caminho:", `empresas/${usuario.empresa_id}`);
                 const empresaSnap = await getDoc(empresaRef);
 
                 if (!empresaSnap.exists()) {
