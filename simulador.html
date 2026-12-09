@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reforma Tributária 2027 – SAP Sociedade de Anestesia Paulistano Ltda</title>
-<meta name="claude:search" content="Painel interativo que simula os impostos federais de uma empresa médica do Lucro Presumido em 2026 e 2027, com a troca do PIS/Cofins pela CBS. O leitor ajusta o faturamento e vê quadros comparativos, barras e uma linha do tempo da reforma tributária até 2033.">
+<title>Simulador da Reforma Tributária 2027</title>
+<meta name="description" content="Simulador interativo da Reforma Tributária 2027. Informe os dados financeiros da empresa para comparar estimativas tributárias.">
 <style>
   :root{--navy:#1F3864;--navy2:#2E4A7D;--gold:#F2B705;--bg:#F5F7FB;--card:#fff;--ink:#1d2433;--muted:#667085;--red:#C0392B;--green:#1E8449;--grey:#A6ADBB;--line:#E4E7EC}
   *{box-sizing:border-box}
@@ -61,19 +61,19 @@
   ol.todo{padding-left:20px;margin:0} ol.todo li{margin-bottom:8px}
   footer{font-size:12px;color:var(--muted);padding:18px 0 30px;border-top:1px solid var(--line)}
   .muted{color:var(--muted);font-size:12.5px}
-
-  #acessoNegado{display:none;position:fixed;inset:0;z-index:9999;background:#F5F7FB;align-items:center;justify-content:center;padding:24px;text-align:center}
-  #acessoNegado .box{max-width:480px;background:#fff;border:1px solid #E4E7EC;border-radius:14px;padding:28px;box-shadow:0 3px 15px #00000012}
-  #acessoNegado a{display:inline-block;margin-top:14px;background:#1F3864;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px}
-  body.bloqueado header, body.bloqueado main{visibility:hidden}
+  #bloqueioAuth{display:none;position:fixed;inset:0;z-index:9999;background:#F5F7FB;align-items:center;justify-content:center;padding:24px;text-align:center}
+  #bloqueioAuth .box{max-width:440px;background:#fff;border:1px solid #E4E7EC;border-radius:14px;padding:28px;box-shadow:0 3px 15px #00000012}
+  #bloqueioAuth a{display:inline-block;margin-top:14px;background:#1F3864;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600}
+  body.sem-sessao header, body.sem-sessao main{visibility:hidden}
 </style>
 </head>
-<body class="bloqueado">
-<div id="acessoNegado"><div class="box"><h2>Acesso ao simulador</h2><p id="msgAcesso">Verificando sua sessão...</p><a href="index.html">Voltar ao Portal Tributário</a></div></div>
+<body class="sem-sessao">
+<div id="bloqueioAuth"><div class="box"><h2>Acesso restrito</h2><p id="textoBloqueio">Verificando sessão...</p><a href="index.html">Fazer login</a></div></div>
+
 <header><div class="wrap">
   <h1>Reforma Tributária e Lucro Presumido</h1>
-  <p>O que muda nos impostos federais da <strong>SAP Sociedade de Anestesia Paulistano Ltda</strong> em 2027</p>
-  <span class="tag">CNPJ 60.901.758/0001-22 · Estudo de dez/2026 · Lucro Presumido – com equiparação hospitalar</span>
+  <p>Simule os impactos da Reforma Tributária nos dados financeiros da sua empresa</p>
+  <span class="tag">Simulação estimativa · Informe seus próprios valores</span>
 </div></header>
 <main class="wrap">
 
@@ -95,8 +95,8 @@
       <div class="row"><input id="cmp" type="range"><span class="pill" id="cmpv"></span></div>
       <label>Alíquota do ISS do município</label>
       <div class="row"><input id="iss" type="range" min="2" max="5" step="0.5"><span class="pill" id="issv"></span></div>
-      <button class="reset" id="reset">Voltar aos valores reais do 3º trimestre/2026</button>
-      <p class="muted" style="margin-top:12px">Valores iniciais: média de julho a setembro de 2026, tirada dos relatórios fiscais da empresa.</p>
+      <button class="reset" id="reset">Limpar e começar novamente</button>
+      <p class="muted" style="margin-top:12px">Informe os valores financeiros da sua empresa. Os resultados são atualizados automaticamente.</p>
     </div>
     <div class="card">
       <h3>Tributos por ano: 2026 × 2027</h3>
@@ -162,8 +162,9 @@
 
   <footer>Estimativa para planejamento, com base no faturamento do 3º trimestre de 2026 e nas regras vigentes em dezembro de 2026 (LC 214/2025, LC 224/2025 e LC 239/2026). A alíquota da CBS ainda depende de resolução do Senado. Não inclui tributos sobre a folha nem sobre a distribuição de lucros. Em caso de dúvidas, fale com a sua equipe de contabilidade.</footer>
 </main>
+
 <script>
-const D = {"mes": 221590.78, "fin": 25.48, "comp": 0.0, "iss": 0.02, "hosp": true};
+const D = {"mes": 0, "fin": 0, "comp": 0, "iss": 0.02, "hosp": true};
 const brl = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
 const pct = (v,d=1) => (v*100).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
 const $ = id => document.getElementById(id);
@@ -181,8 +182,8 @@ function calc(mes, comp, iss){
     t26:pc+ir26+cs26, t27:cbs+ir27+cs27};
 }
 const fat=$('fat'), cmp=$('cmp'), iss=$('iss');
-fat.min=0; fat.max=Math.max(200000,Math.ceil(D.mes*2.5/10000)*10000); fat.step='any';
-cmp.min=0; cmp.max=Math.max(20000,Math.ceil(Math.max(D.comp*4, D.mes*0.2)/1000)*1000); cmp.step='any';
+fat.min=0; fat.max=Math.max(5000000,Math.ceil(D.mes*2.5/10000)*10000); fat.step=1000;
+cmp.min=0; cmp.max=Math.max(500000,Math.ceil(Math.max(D.comp*4, D.mes*0.2)/1000)*1000); cmp.step=1000;
 function reset(){fat.value=D.mes; cmp.value=D.comp; iss.value=D.iss*100; draw()}
 $('reset').onclick=reset;
 [fat,cmp,iss].forEach(e=>e.oninput=draw);
@@ -232,6 +233,7 @@ function drawYear(r,iss){
 }
 reset();
 </script>
+
 <script type="module">
   import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -247,20 +249,17 @@ reset();
 
   const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
   const auth = getAuth(app);
-  const clienteTesteUID = "hjWe1Cqdr6RdtXoYo5U2lCmJaLZ2";
-  const telaBloqueio = document.getElementById("acessoNegado");
-  const mensagem = document.getElementById("msgAcesso");
+  const bloqueio = document.getElementById("bloqueioAuth");
+  const texto = document.getElementById("textoBloqueio");
 
   onAuthStateChanged(auth, (user) => {
-    if (user && user.uid === clienteTesteUID) {
-      document.body.classList.remove("bloqueado");
-      telaBloqueio.style.display = "none";
+    if (user) {
+      document.body.classList.remove("sem-sessao");
+      bloqueio.style.display = "none";
     } else {
-      document.body.classList.add("bloqueado");
-      telaBloqueio.style.display = "flex";
-      mensagem.textContent = user
-        ? "Este usuário não tem autorização para abrir este simulador."
-        : "Entre no Portal Tributário com o usuário autorizado para acessar o simulador.";
+      document.body.classList.add("sem-sessao");
+      bloqueio.style.display = "flex";
+      texto.textContent = "Faça login no Portal Tributário para abrir o simulador.";
     }
   });
 </script>
