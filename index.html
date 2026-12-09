@@ -11,5 +11,40 @@
     <h1>Portal Tributário</h1>
     <p>Bem-vindo ao nosso portal.</p>
     <p>Ambiente em desenvolvimento.</p>
+    
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+  import { 
+    getFirestore, 
+    collection, 
+    getDocs 
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+  import {
+    getAuth
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+  // Configuração do Firebase
+  const firebaseConfig = {
+    apiKey: "AIzaSyBmf9qNzkWX5lNHoR59roFc2mkYBENBBJI",
+    authDomain: "portal-tribut.firebaseapp.com",
+    projectId: "portal-tribut",
+    storageBucket: "portal-tribut.firebasestorage.app",
+    messagingSenderId: "243690078644",
+    appId: "1:243690078644:web:081ce1e4fd961e089272e1"
+  };
+
+  // Inicializar Firebase
+  const app = initializeApp(firebaseConfig);
+
+  // Conectar ao banco de dados
+  const db = getFirestore(app);
+
+  // Inicializar autenticação
+  const auth = getAuth(app);
+
+  console.log("Firebase conectado com sucesso!");
+</script>
 </body>
 </html>
