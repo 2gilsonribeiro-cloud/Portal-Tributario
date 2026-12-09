@@ -224,7 +224,7 @@
 
     // Verificar usuário autenticado
     onAuthStateChanged(auth, async (user) => {
-
+     console.log("UID autenticado:", user?.uid);
         if (!user) {
 
             telaLogin.classList.remove("oculto");
